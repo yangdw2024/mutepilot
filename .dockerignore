@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+.git
+.github
+.env
+.env.*
+dist
+coverage
+.turbo
+*.log
+infra
+README.md

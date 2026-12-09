@@ -1,0 +1,11 @@
+{
+  "name": "@group-agent/adapter-feishu",
+  "version": "0.2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@larksuiteoapi/node-sdk": "^1.77.0"
+  }
+}

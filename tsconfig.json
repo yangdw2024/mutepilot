@@ -1,0 +1,45 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@group-agent/core": [
+        "packages/core/src/index.ts"
+      ],
+      "@group-agent/memory": [
+        "packages/memory/src/index.ts"
+      ],
+      "@group-agent/governance": [
+        "packages/governance/src/index.ts"
+      ],
+      "@group-agent/tools": [
+        "packages/tools/src/index.ts"
+      ],
+      "@group-agent/engine": [
+        "packages/engine/src/index.ts"
+      ],
+      "@group-agent/adapter-mock": [
+        "packages/adapters/mock/src/index.ts"
+      ],
+      "@group-agent/adapter-feishu": [
+        "packages/adapters/feishu/src/index.ts"
+      ],
+      "@group-agent/adapter-wecom": [
+        "packages/adapters/wecom/src/index.ts"
+      ],
+      "@group-agent/adapter-dingtalk": [
+        "packages/adapters/dingtalk/src/index.ts"
+      ],
+      "@group-agent/adapter-wechat": [
+        "packages/adapters/wechat-unofficial/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/adapters/*/src/**/*.ts",
+    "apps/*/src/**/*.ts",
+    "tests/**/*.ts"
+  ]
+}

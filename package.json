@@ -1,0 +1,33 @@
+{
+  "name": "group-agent-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Enterprise Group Chat AI Agent — ChannelAdapter, Adaptive Debounce, L0/L1 Gatekeeper, 3-Tier Policy-Enforced Memory, HITL Approval & Progressive Budget Circuit Breaker",
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "eval:redteam": "tsx apps/eval-cli/src/run-eval.ts",
+    "dev:gateway": "tsx apps/gateway/src/index.ts",
+    "demo:e2e": "tsx apps/gateway/src/demo-scenario.ts",
+    "dev:playground": "tsx apps/gateway/src/playground/standalone.ts",
+    "start:gateway": "tsx apps/gateway/src/index.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "@larksuiteoapi/node-sdk": "^1.77.0",
+    "hono": "^4.6.14",
+    "ioredis": "^6.1.1",
+    "pg": "^8.23.1",
+    "zod": "^3.24.1",
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.23.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
