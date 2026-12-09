@@ -1,5 +1,5 @@
 {
-  "name": "@group-agent/adapter-mock",
+  "name": "@mutepilot/adapter-mock",
   "version": "0.1.0",
   "type": "module",
   "exports": {

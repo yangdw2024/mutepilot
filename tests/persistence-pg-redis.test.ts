@@ -1,12 +1,12 @@
 import crypto from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import type { SecurityContext } from '@group-agent/core';
+import type { SecurityContext } from '@mutepilot/core';
 import {
   createMemoryStoreFromEnv,
   L1SlidingWindow,
   PostgresMemoryStore,
   type PgPoolLike
-} from '@group-agent/memory';
+} from '@mutepilot/memory';
 import {
   createAuditLoggerFromEnv,
   createBudgetLedgerFromEnv,
@@ -19,14 +19,14 @@ import {
   RedisLuaBudgetLedger,
   ToolPolicyGuard,
   type RedisClientLike
-} from '@group-agent/governance';
-import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@group-agent/tools';
+} from '@mutepilot/governance';
+import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@mutepilot/tools';
 import {
   GroupAgentOrchestrator,
   L1GatekeeperClassifier,
   TelemetryCollector
-} from '@group-agent/engine';
-import { MockChannelAdapter } from '@group-agent/adapter-mock';
+} from '@mutepilot/engine';
+import { MockChannelAdapter } from '@mutepilot/adapter-mock';
 
 /**
  * Behavioral SQL harness emulating Postgres tables (memory_items, episodic_summaries, audit_logs, pending_actions)

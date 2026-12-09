@@ -1,5 +1,5 @@
 {
-  "name": "@group-agent/adapter-wecom",
+  "name": "@mutepilot/adapter-wecom",
   "version": "0.1.0",
   "type": "module",
   "exports": {

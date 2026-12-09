@@ -6,20 +6,20 @@ import {
   IdentityMapper,
   ImmutableAuditLogger,
   ToolPolicyGuard
-} from '@group-agent/governance';
-import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@group-agent/memory';
-import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@group-agent/tools';
+} from '@mutepilot/governance';
+import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@mutepilot/memory';
+import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@mutepilot/tools';
 import {
   GroupAgentOrchestrator,
   L1GatekeeperClassifier,
   TelemetryCollector
-} from '@group-agent/engine';
-import { WeComAdapter, WXBizMsgCrypt } from '@group-agent/adapter-wecom';
+} from '@mutepilot/engine';
+import { WeComAdapter, WXBizMsgCrypt } from '@mutepilot/adapter-wecom';
 import {
   DingTalkAdapter,
   signDingTalkCallback,
   verifyDingTalkSignature
-} from '@group-agent/adapter-dingtalk';
+} from '@mutepilot/adapter-dingtalk';
 import { createGatewayHttpApp } from '../apps/gateway/src/http/server.js';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

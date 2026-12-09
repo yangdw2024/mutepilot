@@ -1,4 +1,4 @@
-import type { PlatformId } from '@group-agent/core';
+import type { PlatformId } from '@mutepilot/core';
 
 export interface UnifiedIdentity {
   employeeId: string;

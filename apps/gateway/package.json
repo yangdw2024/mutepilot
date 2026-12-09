@@ -1,5 +1,5 @@
 {
-  "name": "@group-agent/gateway",
+  "name": "@mutepilot/gateway",
   "version": "0.1.0",
   "type": "module"
 }

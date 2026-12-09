@@ -12,7 +12,7 @@ import {
   type OutboundReplyIR,
   type PlatformId,
   type SendMessageReceipt
-} from '@group-agent/core';
+} from '@mutepilot/core';
 
 export class MockChannelAdapter implements ChannelAdapter {
   readonly platform: PlatformId;

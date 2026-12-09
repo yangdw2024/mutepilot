@@ -17,7 +17,7 @@ describe('Web Playground Simulator HTTP API & Full Interactive Workflows', () =>
     const htmlRes = await app.request('/playground');
     expect(htmlRes.status).toBe(200);
     const html = await htmlRes.text();
-    expect(html).toContain('Group Agent Hub');
+    expect(html).toContain('MutePilot');
     expect(html).toContain('一键演练场景');
 
     const stateRes = await app.request('/api/playground/state?groupId=grp_dev');

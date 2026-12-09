@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SecurityContext } from '@group-agent/core';
+import type { SecurityContext } from '@mutepilot/core';
 import {
   GroupBudgetLedger,
   HitlStateMachine,
@@ -7,7 +7,7 @@ import {
   scanOutputDlp,
   ToolPolicyGuard,
   validateAndSanitizeReadOnlySql
-} from '@group-agent/governance';
+} from '@mutepilot/governance';
 
 describe('Governance: ToolPolicyGuard, HITL, ImmutableAudit & Budget Circuit Breaker', () => {
   const internalCtx: SecurityContext = {

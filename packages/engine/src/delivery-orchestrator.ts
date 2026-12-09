@@ -3,8 +3,8 @@ import type {
   HitlCardIR,
   OutboundReplyIR,
   SendMessageReceipt
-} from '@group-agent/core';
-import { scanOutputDlp } from '@group-agent/governance';
+} from '@mutepilot/core';
+import { scanOutputDlp } from '@mutepilot/governance';
 
 /**
  * Capability-driven outbound delivery orchestrator.

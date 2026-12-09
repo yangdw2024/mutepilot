@@ -27,5 +27,5 @@ app.get('/hitl/:shortCode', (c) => {
 mountPlaygroundRoutes(app, sandbox);
 
 serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`[group-agent-playground] Web 群聊模拟器已启动: http://localhost:${info.port}/playground`);
+  console.log(`[mutepilot-playground] Web 群聊模拟器已启动: http://localhost:${info.port}/playground`);
 });

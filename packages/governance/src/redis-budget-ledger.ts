@@ -57,7 +57,7 @@ export class RedisLuaBudgetLedger implements IBudgetLedger {
   }) {
     this.redis = opts.redis;
     this.defaultPolicy = { ...DEFAULT_REDIS_POLICY, ...opts.defaultPolicy };
-    this.keyPrefix = opts.keyPrefix ?? 'group_agent:budget';
+    this.keyPrefix = opts.keyPrefix ?? 'mutepilot:budget';
     this.ownsClient = opts.ownsClient ?? false;
   }
 

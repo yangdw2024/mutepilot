@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
-import type { PlatformId } from '@group-agent/core';
+import type { PlatformId } from '@mutepilot/core';
 import type {
   HitlStateMachine,
   IAuditLogger,
   IBudgetLedger
-} from '@group-agent/governance';
-import type { GroupAgentOrchestrator, TelemetryCollector } from '@group-agent/engine';
+} from '@mutepilot/governance';
+import type { GroupAgentOrchestrator, TelemetryCollector } from '@mutepilot/engine';
 import type { PlaygroundSandbox } from '../playground/session.js';
 import { mountPlaygroundRoutes } from '../playground/routes.js';
 import { mountWebhookRoutes, type WebhookRoutesConfig } from './webhooks.js';
@@ -36,7 +36,7 @@ export function createGatewayHttpApp(deps: GatewayHttpDeps): Hono {
   app.get('/healthz', (c) => {
     return c.json({
       ok: true,
-      service: 'group-agent-gateway',
+      service: 'mutepilot-gateway',
       platform: deps.platform,
       storage: deps.storageModes ?? { memory: 'memory', budget: 'memory', audit: 'memory', hitl: 'memory' },
       webhooks: {

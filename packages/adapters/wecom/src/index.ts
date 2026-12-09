@@ -11,7 +11,7 @@ import {
   type MediaDownloadResult,
   type OutboundReplyIR,
   type SendMessageReceipt
-} from '@group-agent/core';
+} from '@mutepilot/core';
 import { parseWeComXml, WXBizMsgCrypt, type WXBizMsgCryptConfig } from './crypto.js';
 
 export * from './crypto.js';

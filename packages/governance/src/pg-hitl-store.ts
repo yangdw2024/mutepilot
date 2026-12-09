@@ -1,5 +1,5 @@
 import pg from 'pg';
-import type { HitlCardStatus } from '@group-agent/core';
+import type { HitlCardStatus } from '@mutepilot/core';
 import type { PendingAction } from './hitl-state-machine.js';
 
 export interface HitlPgPoolLike {

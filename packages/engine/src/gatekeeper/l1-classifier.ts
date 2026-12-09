@@ -3,7 +3,7 @@ import {
   L1DecisionSchema,
   type L1Decision
 } from './prompt.static.js';
-import type { TokenUsage } from '@group-agent/governance';
+import type { TokenUsage } from '@mutepilot/governance';
 
 export interface L1ClassifierConfig {
   mode: 'live_llm' | 'local_heuristic';

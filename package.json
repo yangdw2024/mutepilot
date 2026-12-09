@@ -1,5 +1,5 @@
 {
-  "name": "group-agent-hub",
+  "name": "mutepilot",
   "version": "0.1.0",
   "private": true,
   "description": "Enterprise Group Chat AI Agent — ChannelAdapter, Adaptive Debounce, L0/L1 Gatekeeper, 3-Tier Policy-Enforced Memory, HITL Approval & Progressive Budget Circuit Breaker",

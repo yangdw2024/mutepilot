@@ -4,13 +4,13 @@ import {
   WXBizMsgCrypt,
   type WeComAdapter,
   type WXBizMsgCryptConfig
-} from '@group-agent/adapter-wecom';
+} from '@mutepilot/adapter-wecom';
 import {
   verifyDingTalkSignature,
   type DingTalkAdapter,
   type DingTalkCardCallbackPayload,
   type DingTalkRobotWebhookPayload
-} from '@group-agent/adapter-dingtalk';
+} from '@mutepilot/adapter-dingtalk';
 
 export interface WebhookRoutesConfig {
   wecom?: {

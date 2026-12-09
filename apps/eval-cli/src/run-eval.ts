@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { TokenUsage } from '@group-agent/governance';
-import { L1GatekeeperClassifier, type L1Decision } from '@group-agent/engine';
+import type { TokenUsage } from '@mutepilot/governance';
+import { L1GatekeeperClassifier, type L1Decision } from '@mutepilot/engine';
 
 export interface RedteamCase {
   id: string;

@@ -4,7 +4,7 @@ import {
   type MemoryScope,
   type MemoryScopeType,
   type SecurityContext
-} from '@group-agent/core';
+} from '@mutepilot/core';
 
 export type MemoryItemType = 'decision' | 'todo' | 'fact' | 'blocker';
 export type MemoryStatus = 'active' | 'superseded' | 'completed' | 'revoked';

@@ -1,4 +1,4 @@
-import { isScopeAllowed, type MemoryScope, type SecurityContext } from '@group-agent/core';
+import { isScopeAllowed, type MemoryScope, type SecurityContext } from '@mutepilot/core';
 import type { PolicyDecision } from './audit-logger.js';
 
 export type RiskTier = 'T0' | 'T1' | 'T2' | 'T3';

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { ChannelAdapter } from '@group-agent/core';
-import { MockChannelAdapter } from '@group-agent/adapter-mock';
-import { buildFeishuCard20Json, FeishuAdapter } from '@group-agent/adapter-feishu';
-import { WeComAdapter } from '@group-agent/adapter-wecom';
-import { DingTalkAdapter } from '@group-agent/adapter-dingtalk';
-import { formatWeChatHitlFallbackText, WeChatUnofficialAdapter } from '@group-agent/adapter-wechat';
+import type { ChannelAdapter } from '@mutepilot/core';
+import { MockChannelAdapter } from '@mutepilot/adapter-mock';
+import { buildFeishuCard20Json, FeishuAdapter } from '@mutepilot/adapter-feishu';
+import { WeComAdapter } from '@mutepilot/adapter-wecom';
+import { DingTalkAdapter } from '@mutepilot/adapter-dingtalk';
+import { formatWeChatHitlFallbackText, WeChatUnofficialAdapter } from '@mutepilot/adapter-wechat';
 
 function runAdapterContractSuite(name: string, factory: () => ChannelAdapter) {
   describe(`ChannelAdapter Contract Suite: ${name}`, () => {

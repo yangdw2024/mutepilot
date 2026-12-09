@@ -1,4 +1,4 @@
-import type { CanonicalMessage } from '@group-agent/core';
+import type { CanonicalMessage } from '@mutepilot/core';
 
 export interface L1WindowOptions {
   maxMessages?: number;

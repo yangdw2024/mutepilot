@@ -1,5 +1,5 @@
-import type { MemoryScope, SecurityContext } from '@group-agent/core';
-import type { RiskTier } from '@group-agent/governance';
+import type { MemoryScope, SecurityContext } from '@mutepilot/core';
+import type { RiskTier } from '@mutepilot/governance';
 
 export interface ArtifactRecord {
   artifactId: string;

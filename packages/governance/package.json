@@ -1,5 +1,5 @@
 {
-  "name": "@group-agent/governance",
+  "name": "@mutepilot/governance",
   "version": "0.2.0",
   "type": "module",
   "exports": {

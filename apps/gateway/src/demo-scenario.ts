@@ -4,15 +4,15 @@ import {
   IdentityMapper,
   ImmutableAuditLogger,
   ToolPolicyGuard
-} from '@group-agent/governance';
-import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@group-agent/memory';
-import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@group-agent/tools';
+} from '@mutepilot/governance';
+import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@mutepilot/memory';
+import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@mutepilot/tools';
 import {
   GroupAgentOrchestrator,
   L1GatekeeperClassifier,
   TelemetryCollector
-} from '@group-agent/engine';
-import { MockChannelAdapter } from '@group-agent/adapter-mock';
+} from '@mutepilot/engine';
+import { MockChannelAdapter } from '@mutepilot/adapter-mock';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

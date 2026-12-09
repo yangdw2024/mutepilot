@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { CanonicalMessage } from '@group-agent/core';
-import { L1SlidingWindow } from '@group-agent/memory';
-import { AdaptiveDebounce, buildDualViews, evaluateL0Rules } from '@group-agent/engine';
+import type { CanonicalMessage } from '@mutepilot/core';
+import { L1SlidingWindow } from '@mutepilot/memory';
+import { AdaptiveDebounce, buildDualViews, evaluateL0Rules } from '@mutepilot/engine';
 
 function makeMsg(overrides: Partial<CanonicalMessage> & { msgId: string; text?: string }): CanonicalMessage {
   return {

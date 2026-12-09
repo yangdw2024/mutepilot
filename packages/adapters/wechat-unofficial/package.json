@@ -1,5 +1,5 @@
 {
-  "name": "@group-agent/adapter-wechat",
+  "name": "@mutepilot/adapter-wechat",
   "version": "0.1.0",
   "type": "module",
   "exports": {

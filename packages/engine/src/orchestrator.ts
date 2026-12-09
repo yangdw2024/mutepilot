@@ -5,7 +5,7 @@ import type {
   GatewayEvent,
   MessageBatch,
   SecurityContext
-} from '@group-agent/core';
+} from '@mutepilot/core';
 import {
   HitlStateMachine,
   IdentityMapper,
@@ -15,9 +15,9 @@ import {
   type PendingAction,
   type PolicyEvaluation,
   type TokenUsage
-} from '@group-agent/governance';
-import { L1SlidingWindow, type IMemoryStore } from '@group-agent/memory';
-import { ArtifactVault, ToolRegistry } from '@group-agent/tools';
+} from '@mutepilot/governance';
+import { L1SlidingWindow, type IMemoryStore } from '@mutepilot/memory';
+import { ArtifactVault, ToolRegistry } from '@mutepilot/tools';
 import { AdaptiveDebounce, type DebounceConfig } from './adaptive-debounce.js';
 import { DeliveryOrchestrator } from './delivery-orchestrator.js';
 import { buildDualViews, type CompressedDualView } from './dsl-compressor.js';

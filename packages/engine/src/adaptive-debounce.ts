@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { CanonicalMessage, MessageBatch } from '@group-agent/core';
+import type { CanonicalMessage, MessageBatch } from '@mutepilot/core';
 
 export interface DebounceConfig {
   singleSenderIdleMs: number;

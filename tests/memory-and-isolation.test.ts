@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { SecurityContext } from '@group-agent/core';
-import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@group-agent/memory';
+import type { SecurityContext } from '@mutepilot/core';
+import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@mutepilot/memory';
 
 describe('3-Tier Memory & Policy-Enforced Isolation', () => {
   it('supports ADD -> SUPERSEDE version chain -> COMPLETE and recall cascading revocation', () => {

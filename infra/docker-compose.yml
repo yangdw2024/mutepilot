@@ -4,7 +4,7 @@ services:
       context: ..
       dockerfile: Dockerfile
       target: runner
-    image: group-agent-hub-gateway:latest
+    image: mutepilot-gateway:latest
     restart: unless-stopped
     depends_on:
       postgres:
@@ -21,7 +21,7 @@ services:
       PORT: 8787
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8787}
       HITL_HMAC_SECRET: ${HITL_HMAC_SECRET:-dev-only-hitl-secret-change-in-prod}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-group_agent}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-mutepilot}
       REDIS_URL: redis://redis:6379
       S3_ENDPOINT: http://minio:9000
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
@@ -59,14 +59,14 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-group_agent}
+      POSTGRES_DB: ${POSTGRES_DB:-mutepilot}
     ports:
       - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ../packages/memory/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-group_agent}']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-mutepilot}']
       interval: 10s
       timeout: 5s
       retries: 5

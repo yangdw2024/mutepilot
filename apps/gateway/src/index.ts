@@ -7,18 +7,18 @@ import {
   HitlStateMachine,
   IdentityMapper,
   ToolPolicyGuard
-} from '@group-agent/governance';
-import { createMemoryStoreFromEnv, L1SlidingWindow } from '@group-agent/memory';
-import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@group-agent/tools';
+} from '@mutepilot/governance';
+import { createMemoryStoreFromEnv, L1SlidingWindow } from '@mutepilot/memory';
+import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@mutepilot/tools';
 import {
   createLlmMainAgentPlanner,
   GroupAgentOrchestrator,
   L1GatekeeperClassifier,
   TelemetryCollector
-} from '@group-agent/engine';
-import { FeishuAdapter } from '@group-agent/adapter-feishu';
-import { WeComAdapter } from '@group-agent/adapter-wecom';
-import { DingTalkAdapter } from '@group-agent/adapter-dingtalk';
+} from '@mutepilot/engine';
+import { FeishuAdapter } from '@mutepilot/adapter-feishu';
+import { WeComAdapter } from '@mutepilot/adapter-wecom';
+import { DingTalkAdapter } from '@mutepilot/adapter-dingtalk';
 import { createGatewayHttpApp } from './http/server.js';
 import type { WebhookRoutesConfig } from './http/webhooks.js';
 import { PlaygroundSandbox } from './playground/session.js';
@@ -188,7 +188,7 @@ const server = serve({ fetch: app.fetch, port }, (info) => {
   const llmMode = process.env.LLM_API_KEY ? `live(${process.env.MAIN_MODEL ?? 'gpt-4o'})` : 'local-fallback';
   const feishuMode = process.env.FEISHU_APP_SECRET ? 'live-ws' : 'dry-run';
   console.log(
-    `[group-agent-gateway] port=${info.port} feishu=${feishuMode} wecom=${Boolean(webhooks.wecom)} dingtalk=${Boolean(webhooks.dingtalk)} llm=${llmMode} memory=${storageModes.memory} budget=${storageModes.budget} audit=${storageModes.audit} hitl=${storageModes.hitl} playground=http://localhost:${info.port}/playground`
+    `[mutepilot-gateway] port=${info.port} feishu=${feishuMode} wecom=${Boolean(webhooks.wecom)} dingtalk=${Boolean(webhooks.dingtalk)} llm=${llmMode} memory=${storageModes.memory} budget=${storageModes.budget} audit=${storageModes.audit} hitl=${storageModes.hitl} playground=http://localhost:${info.port}/playground`
   );
 });
 

@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { getWeComCapabilities } from '@group-agent/core';
+import { getWeComCapabilities } from '@mutepilot/core';
 import {
   GroupBudgetLedger,
   HitlStateMachine,
   IdentityMapper,
   ImmutableAuditLogger,
   ToolPolicyGuard
-} from '@group-agent/governance';
-import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@group-agent/memory';
-import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@group-agent/tools';
+} from '@mutepilot/governance';
+import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@mutepilot/memory';
+import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@mutepilot/tools';
 import {
   GroupAgentOrchestrator,
   L1GatekeeperClassifier,
   TelemetryCollector
-} from '@group-agent/engine';
-import { MockChannelAdapter } from '@group-agent/adapter-mock';
+} from '@mutepilot/engine';
+import { MockChannelAdapter } from '@mutepilot/adapter-mock';
 import { createGatewayHttpApp } from '../apps/gateway/src/http/server.js';
 import { runRedteamSuite } from '../apps/eval-cli/src/run-eval.js';
 

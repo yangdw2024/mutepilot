@@ -12,7 +12,7 @@ import {
   type MediaDownloadResult,
   type OutboundReplyIR,
   type SendMessageReceipt
-} from '@group-agent/core';
+} from '@mutepilot/core';
 
 export * from './crypto.js';
 

@@ -1,5 +1,5 @@
 {
-  "name": "@group-agent/engine",
+  "name": "@mutepilot/engine",
   "version": "0.1.0",
   "type": "module",
   "exports": {

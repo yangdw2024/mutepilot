@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   extractJsonObjectFromLlmText,
   L1GatekeeperClassifier
-} from '@group-agent/engine';
+} from '@mutepilot/engine';
 import {
   formatEvalReport,
   loadDotEnvFile,

@@ -1,5 +1,5 @@
 {
-  "name": "@group-agent/adapter-dingtalk",
+  "name": "@mutepilot/adapter-dingtalk",
   "version": "0.1.0",
   "type": "module",
   "exports": {

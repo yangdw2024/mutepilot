@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { HitlCardIR, HitlCardStatus } from '@group-agent/core';
+import type { HitlCardIR, HitlCardStatus } from '@mutepilot/core';
 import type { IAuditLogger } from './audit-logger.js';
 import type { IHitlActionStore } from './pg-hitl-store.js';
 

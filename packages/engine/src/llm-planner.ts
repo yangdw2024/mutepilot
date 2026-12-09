@@ -1,5 +1,5 @@
-import type { TokenUsage } from '@group-agent/governance';
-import type { ToolRegistry } from '@group-agent/tools';
+import type { TokenUsage } from '@mutepilot/governance';
+import type { ToolRegistry } from '@mutepilot/tools';
 import {
   defaultMainAgentPlanner,
   type MainAgentPlan,

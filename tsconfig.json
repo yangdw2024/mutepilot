@@ -4,34 +4,34 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
-      "@group-agent/core": [
+      "@mutepilot/core": [
         "packages/core/src/index.ts"
       ],
-      "@group-agent/memory": [
+      "@mutepilot/memory": [
         "packages/memory/src/index.ts"
       ],
-      "@group-agent/governance": [
+      "@mutepilot/governance": [
         "packages/governance/src/index.ts"
       ],
-      "@group-agent/tools": [
+      "@mutepilot/tools": [
         "packages/tools/src/index.ts"
       ],
-      "@group-agent/engine": [
+      "@mutepilot/engine": [
         "packages/engine/src/index.ts"
       ],
-      "@group-agent/adapter-mock": [
+      "@mutepilot/adapter-mock": [
         "packages/adapters/mock/src/index.ts"
       ],
-      "@group-agent/adapter-feishu": [
+      "@mutepilot/adapter-feishu": [
         "packages/adapters/feishu/src/index.ts"
       ],
-      "@group-agent/adapter-wecom": [
+      "@mutepilot/adapter-wecom": [
         "packages/adapters/wecom/src/index.ts"
       ],
-      "@group-agent/adapter-dingtalk": [
+      "@mutepilot/adapter-dingtalk": [
         "packages/adapters/dingtalk/src/index.ts"
       ],
-      "@group-agent/adapter-wechat": [
+      "@mutepilot/adapter-wechat": [
         "packages/adapters/wechat-unofficial/src/index.ts"
       ]
     }

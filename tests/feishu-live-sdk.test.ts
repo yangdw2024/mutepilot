@@ -1,11 +1,11 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
-import type { GatewayEvent } from '@group-agent/core';
+import type { GatewayEvent } from '@mutepilot/core';
 import {
   FeishuAdapter,
   type FeishuSdkClientLike,
   type FeishuWsClientLike
-} from '@group-agent/adapter-feishu';
+} from '@mutepilot/adapter-feishu';
 
 function createMockSdk() {
   const createdMessages: Array<Record<string, unknown>> = [];

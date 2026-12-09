@@ -7,23 +7,23 @@ import type {
   InteractionAckPayload,
   OutboundReplyIR,
   SecurityContext
-} from '@group-agent/core';
+} from '@mutepilot/core';
 import {
   GroupBudgetLedger,
   HitlStateMachine,
   IdentityMapper,
   ImmutableAuditLogger,
   ToolPolicyGuard
-} from '@group-agent/governance';
-import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@group-agent/memory';
-import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@group-agent/tools';
+} from '@mutepilot/governance';
+import { L1SlidingWindow, PolicyEnforcedMemoryStore } from '@mutepilot/memory';
+import { ArtifactVault, createBuiltinTools, ToolRegistry } from '@mutepilot/tools';
 import {
   createLlmMainAgentPlanner,
   GroupAgentOrchestrator,
   L1GatekeeperClassifier,
   TelemetryCollector
-} from '@group-agent/engine';
-import { MockChannelAdapter } from '@group-agent/adapter-mock';
+} from '@mutepilot/engine';
+import { MockChannelAdapter } from '@mutepilot/adapter-mock';
 
 export interface PlaygroundPersona {
   userId: string;

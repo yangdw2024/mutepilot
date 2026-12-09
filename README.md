@@ -1,4 +1,4 @@
-# Group Agent Hub — 企业工作群 AI Agent 工程架构（MVP）
+# MutePilot（默舵）— 企业工作群 AI Agent 治理网关与编排引擎
 
 面向真实工作群聊的 AI Agent 统一网关与治理框架，完整落地以下六大工程子系统：
 

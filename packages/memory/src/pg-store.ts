@@ -4,7 +4,7 @@ import {
   buildAllowedScopes,
   type MemoryScopeType,
   type SecurityContext
-} from '@group-agent/core';
+} from '@mutepilot/core';
 import {
   PolicyEnforcedMemoryStore,
   type EpisodicSummary,

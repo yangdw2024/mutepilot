@@ -1,5 +1,5 @@
-import type { CanonicalMessage, ContentBlock } from '@group-agent/core';
-import type { L1SlidingWindow, MemoryItem } from '@group-agent/memory';
+import type { CanonicalMessage, ContentBlock } from '@mutepilot/core';
+import type { L1SlidingWindow, MemoryItem } from '@mutepilot/memory';
 
 export interface DslMeta {
   groupName: string;

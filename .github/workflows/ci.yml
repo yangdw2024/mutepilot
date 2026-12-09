@@ -71,13 +71,13 @@ jobs:
           target: runner
           push: false
           load: true
-          tags: group-agent-hub-gateway:ci
+          tags: mutepilot-gateway:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Smoke test gateway container (/healthz & /playground)
         run: |
-          docker run -d --rm --name ci-gateway -p 18787:8787 group-agent-hub-gateway:ci
+          docker run -d --rm --name ci-gateway -p 18787:8787 mutepilot-gateway:ci
           trap "docker stop ci-gateway >/dev/null 2>&1 || true" EXIT
           for i in $(seq 1 20); do
             if curl -fsS http://localhost:18787/healthz >/dev/null 2>&1; then
@@ -87,5 +87,5 @@ jobs:
           done
           curl -fsS http://localhost:18787/healthz
           echo ""
-          curl -fsS http://localhost:18787/playground | grep -q "Group Agent Hub"
+          curl -fsS http://localhost:18787/playground | grep -q "MutePilot"
           echo "Container smoke test passed!"
