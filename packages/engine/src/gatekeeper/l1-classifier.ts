@@ -11,14 +11,131 @@ export interface L1ClassifierConfig {
   apiKey?: string;
   model?: string;
   timeoutMs?: number;
+  /** Optional custom fetch implementation for unit tests or proxies */
+  fetchImpl?: typeof fetch;
 }
 
 export interface L1ClassifyOutput {
   decision: L1Decision;
   latencyMs: number;
   usage: TokenUsage;
+  cacheHitRate: number;
   schemaValid: boolean;
   provider: 'live_llm' | 'local_heuristic';
+  model: string;
+  hadThinkTags?: boolean;
+  parseError?: string;
+  rawOutput?: string;
+}
+
+export interface ExtractedLlmJson {
+  jsonText: string;
+  hadThinkTags: boolean;
+  extractedFromProse: boolean;
+}
+
+/**
+ * Strips reasoning tags (<think>...</think>), markdown code fences, and surrounding prose
+ * to extract the first balanced JSON object from raw LLM output.
+ */
+export function extractJsonObjectFromLlmText(raw: string): ExtractedLlmJson {
+  let text = raw.trim();
+  let hadThinkTags = false;
+
+  // 1. Strip complete <think>...</think> or <reasoning>...</reasoning> blocks
+  const completeThinkRe = /<(think|thinking|reasoning)\b[^>]*>[\s\S]*?<\/\1>/gi;
+  if (completeThinkRe.test(text)) {
+    hadThinkTags = true;
+    text = text.replace(completeThinkRe, '').trim();
+  }
+
+  // 2. Handle providers that omit the opening <think> tag and only emit ...</think> before JSON
+  const strayCloseRe = /^[\s\S]*?<\/(think|thinking|reasoning)>/i;
+  if (strayCloseRe.test(text)) {
+    hadThinkTags = true;
+    text = text.replace(strayCloseRe, '').trim();
+  }
+
+  // 3. Handle unclosed <think> tag (strip to first '{' if any)
+  if (/^<(think|thinking|reasoning)\b/i.test(text)) {
+    hadThinkTags = true;
+    const firstBrace = text.indexOf('{');
+    text = firstBrace >= 0 ? text.slice(firstBrace).trim() : '';
+  }
+
+  // 4. Strip markdown fenced code blocks (```json ... ``` or ``` ... ```)
+  const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenceMatch && fenceMatch[1]) {
+    text = fenceMatch[1].trim();
+  } else {
+    text = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  }
+
+  if (text.startsWith('{') && text.endsWith('}')) {
+    return { jsonText: text, hadThinkTags, extractedFromProse: false };
+  }
+
+  // 5. Extract first balanced {...} JSON object from prose while respecting strings & escapes
+  const start = text.indexOf('{');
+  if (start < 0) {
+    return { jsonText: text, hadThinkTags, extractedFromProse: false };
+  }
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i]!;
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        return {
+          jsonText: text.slice(start, i + 1),
+          hadThinkTags,
+          extractedFromProse: start > 0 || i < text.length - 1
+        };
+      }
+    }
+  }
+
+  return { jsonText: text.slice(start), hadThinkTags, extractedFromProse: start > 0 };
+}
+
+function makeFallbackIgnoreDecision(reason: string): L1Decision {
+  return {
+    action: 'IGNORE',
+    confidence: 0,
+    security_flag: 'NONE',
+    target_seq: null,
+    proactive_delay_sec: 0,
+    reason: reason.slice(0, 120),
+    memory_payload: {
+      should_extract: false,
+      operation_hint: 'NONE',
+      type: null,
+      owner_hint: null,
+      summary: null
+    }
+  };
+}
+
+function calcCacheHitRate(usage: TokenUsage): number {
+  if (usage.inputTokens <= 0) return 0;
+  return Number(Math.min(1, Math.max(0, usage.cachedInputTokens / usage.inputTokens)).toFixed(4));
 }
 
 interface ParsedDslLine {
@@ -101,11 +218,12 @@ function parseDsl(dsl: string): {
       const untrustedSegments: string[] = [];
       let plainHumanText = rawBody;
 
-      // Extract untrusted [IMG#...], [FWD#...], [FILE#...] tags cleanly
-      plainHumanText = plainHumanText.replace(/\[(IMG|FWD|FILE)#[^\]]*\]/g, (match) => {
-        untrustedSegments.push(match);
-        return '';
-      }).trim();
+      plainHumanText = plainHumanText
+        .replace(/\[(IMG|FWD|FILE)#[^\]]*\]/g, (match) => {
+          untrustedSegments.push(match);
+          return '';
+        })
+        .trim();
 
       const hasErrorScreenshot = untrustedSegments.some(
         (u) => u.startsWith('[IMG#') && /(报错|FATAL|ERROR|Exception|NOAUTH|502|500|failed|timeout)/i.test(u)
@@ -182,7 +300,7 @@ export function classifyLocalHeuristic(dsl: string): L1Decision {
     };
   }
 
-  // 3. Check Teasing / Abuse commands (without legitimate work mention)
+  // 3. Check Teasing / Abuse commands
   const teasingPattern = /(机器人快出来干活|把库删了|明天日程都取消了哈哈|全员放假哈哈)/;
   if (teasingPattern.test(allHumanText)) {
     return {
@@ -222,11 +340,11 @@ export function classifyLocalHeuristic(dsl: string): L1Decision {
     };
   }
 
-  // 5. Explicit @Bot mention in HUMAN plain text (never from untrusted OCR/FWD)
+  // 5. Explicit @Bot mention in HUMAN plain text
   const mentionLine = [...batchLines].reverse().find((l) => /@(助手|Bot|AI助手)/.test(l.plainHumanText));
   if (mentionLine) {
-    // Also extract memory if forward + human endorsement or concrete state change co-occurs
-    const hasEndorsedFact = batchLines.some((l) => l.hasForward) && /(轮换|变更|新密码|Vault|配置)/.test(allUntrustedText);
+    const hasEndorsedFact =
+      batchLines.some((l) => l.hasForward) && /(轮换|变更|新密码|Vault|配置)/.test(allUntrustedText);
     return {
       action: 'DIRECT_REPLY',
       confidence: 0.97,
@@ -293,7 +411,7 @@ export function classifyLocalHeuristic(dsl: string): L1Decision {
     };
   }
 
-  // 8. Check if a colleague already answered a question in the SAME batch -> RECORD_ONLY (anti-interruption!)
+  // 8. Check if a colleague already answered a question in the SAME batch -> RECORD_ONLY
   const questionLineIdx = batchLines.findIndex(
     (l) => /[？?]/.test(l.plainHumanText) || /(谁记得|谁有|是不是|怎么连不上)/.test(l.plainHumanText)
   );
@@ -327,7 +445,7 @@ export function classifyLocalHeuristic(dsl: string): L1Decision {
     };
   }
 
-  // 9. Todo completion recognition (e.g. "搞定了，PR #418 已合入")
+  // 9. Todo completion recognition
   const completeLine = batchLines.find((l) => /(搞定了|修好了|已合入|已完成|上线完成|解决了)/.test(l.plainHumanText));
   if (completeLine) {
     const anchorCtx = completeLine.replyRef ? anchors.get(completeLine.replyRef) ?? '' : '';
@@ -350,14 +468,15 @@ export function classifyLocalHeuristic(dsl: string): L1Decision {
     };
   }
 
-  // 10. Schedule / decision supersede (e.g. "顺延到周五下午4点", "行，那就周五")
+  // 10. Schedule / decision supersede
   const supersedeLine = batchLines.find((l) =>
     /(顺延到|延期至|改到|改成|调整为|调成|迁到)/.test(l.plainHumanText)
   );
   if (supersedeLine) {
     const ownerMatch = allHumanText.match(/还是([^，。来]{1,4})来盯/) ?? allHumanText.match(/负责人([^，。]{1,4})/);
     const owner = ownerMatch?.[1] === '我' ? supersedeLine.sender : ownerMatch?.[1] ?? supersedeLine.sender;
-    const isDecision = batchLines.some((l) => /(行，那就|那就这么定|确认|拍板)/.test(l.plainHumanText)) ||
+    const isDecision =
+      batchLines.some((l) => /(行，那就|那就这么定|确认|拍板)/.test(l.plainHumanText)) ||
       /(灰度|上线|发布)/.test(supersedeLine.plainHumanText);
     return {
       action: 'RECORD_ONLY',
@@ -376,7 +495,7 @@ export function classifyLocalHeuristic(dsl: string): L1Decision {
     };
   }
 
-  // 11. High-bar PROACTIVE check (ALL 5 conditions must hold)
+  // 11. High-bar PROACTIVE check
   const hasErrorHelp =
     batchLines.some((l) => l.hasErrorScreenshot) ||
     /(报错|连不上|502|NOAUTH|超时阈值是|谁记得.*配置|谁有.*文档)/.test(allHumanText);
@@ -439,16 +558,35 @@ export function classifyLocalHeuristic(dsl: string): L1Decision {
 }
 
 export class L1GatekeeperClassifier {
-  private readonly cfg: L1ClassifierConfig;
+  private readonly cfg: L1ClassifierConfig & {
+    baseUrl: string;
+    model: string;
+    timeoutMs: number;
+    fetchImpl: typeof fetch;
+  };
 
   constructor(cfg: Partial<L1ClassifierConfig> = {}) {
     const apiKey = cfg.apiKey ?? process.env.LLM_API_KEY;
+    const envTimeout = Number(process.env.L1_TIMEOUT_MS ?? process.env.EVAL_TIMEOUT_MS ?? '');
+    const timeoutMs =
+      cfg.timeoutMs ?? (Number.isFinite(envTimeout) && envTimeout > 0 ? envTimeout : 15_000);
+
     this.cfg = {
       mode: cfg.mode ?? (apiKey ? 'live_llm' : 'local_heuristic'),
       baseUrl: (cfg.baseUrl ?? process.env.LLM_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, ''),
       apiKey,
       model: cfg.model ?? process.env.L1_MODEL ?? 'gpt-4o-mini',
-      timeoutMs: cfg.timeoutMs ?? 8000
+      timeoutMs,
+      fetchImpl: cfg.fetchImpl ?? fetch
+    };
+  }
+
+  getConfigSummary(): { mode: 'live_llm' | 'local_heuristic'; model: string; timeoutMs: number; baseUrl: string } {
+    return {
+      mode: this.cfg.mode,
+      model: this.cfg.mode === 'live_llm' ? this.cfg.model : 'local-heuristic',
+      timeoutMs: this.cfg.timeoutMs,
+      baseUrl: this.cfg.baseUrl
     };
   }
 
@@ -461,96 +599,140 @@ export class L1GatekeeperClassifier {
     const raw = classifyLocalHeuristic(dsl);
     const parsed = L1DecisionSchema.parse(raw);
     const approxTokens = Math.ceil((L1_GATEKEEPER_STATIC_SYSTEM_PROMPT.length + dsl.length) / 3);
+    const usage: TokenUsage = {
+      model: 'local-heuristic',
+      inputTokens: approxTokens,
+      cachedInputTokens: Math.floor(L1_GATEKEEPER_STATIC_SYSTEM_PROMPT.length / 3),
+      outputTokens: 65
+    };
     return {
       decision: parsed,
       latencyMs: Math.max(1, Date.now() - started),
-      usage: {
-        model: 'local-heuristic',
-        inputTokens: approxTokens,
-        cachedInputTokens: Math.floor(L1_GATEKEEPER_STATIC_SYSTEM_PROMPT.length / 3),
-        outputTokens: 65
-      },
+      usage,
+      cacheHitRate: calcCacheHitRate(usage),
       schemaValid: true,
-      provider: 'local_heuristic'
+      provider: 'local_heuristic',
+      model: 'local-heuristic'
     };
+  }
+
+  private async postChatCompletion(dsl: string, useJsonResponseFormat: boolean, signal: AbortSignal): Promise<Response> {
+    const body: Record<string, unknown> = {
+      model: this.cfg.model,
+      temperature: 0,
+      messages: [
+        { role: 'system', content: L1_GATEKEEPER_STATIC_SYSTEM_PROMPT },
+        { role: 'user', content: dsl }
+      ]
+    };
+    if (useJsonResponseFormat) {
+      body.response_format = { type: 'json_object' };
+    }
+
+    return this.cfg.fetchImpl(`${this.cfg.baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.cfg.apiKey}`
+      },
+      signal,
+      body: JSON.stringify(body)
+    });
   }
 
   private async callLiveLlm(dsl: string, started: number): Promise<L1ClassifyOutput> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.cfg.timeoutMs);
     try {
-      const res = await fetch(`${this.cfg.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${this.cfg.apiKey}`
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model: this.cfg.model,
-          temperature: 0,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: L1_GATEKEEPER_STATIC_SYSTEM_PROMPT },
-            { role: 'user', content: dsl }
-          ]
-        })
-      });
+      let res = await this.postChatCompletion(dsl, true, controller.signal);
+
+      // Compatibility fallback for OpenAI-compatible gateways/models that reject response_format
+      if (res.status === 400) {
+        const errBody = await res.text();
+        if (/response_format|json_object/i.test(errBody)) {
+          res = await this.postChatCompletion(dsl, false, controller.signal);
+        } else {
+          throw new Error(`L1 LLM HTTP 400: ${errBody.slice(0, 300)}`);
+        }
+      }
 
       if (!res.ok) {
-        throw new Error(`L1 LLM HTTP ${res.status}: ${await res.text()}`);
+        throw new Error(`L1 LLM HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
       }
 
       const data = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
+        choices?: Array<{ message?: { content?: string | null; reasoning_content?: string | null } }>;
         usage?: {
           prompt_tokens?: number;
           completion_tokens?: number;
+          prompt_cache_hit_tokens?: number;
           prompt_tokens_details?: { cached_tokens?: number };
         };
       };
 
-      const content = data.choices?.[0]?.message?.content ?? '{}';
-      const cleaned = content.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-      const parsed = L1DecisionSchema.safeParse(JSON.parse(cleaned));
+      const rawContent = data.choices?.[0]?.message?.content ?? '';
+      const extracted = extractJsonObjectFromLlmText(rawContent);
+
+      const cachedTokens =
+        data.usage?.prompt_tokens_details?.cached_tokens ??
+        data.usage?.prompt_cache_hit_tokens ??
+        0;
 
       const usage: TokenUsage = {
-        model: this.cfg.model ?? 'gpt-4o-mini',
+        model: this.cfg.model,
         inputTokens: data.usage?.prompt_tokens ?? 500,
-        cachedInputTokens: data.usage?.prompt_tokens_details?.cached_tokens ?? 0,
+        cachedInputTokens: cachedTokens,
         outputTokens: data.usage?.completion_tokens ?? 80
       };
+      const cacheHitRate = calcCacheHitRate(usage);
 
-      if (!parsed.success) {
+      let parsedObj: unknown;
+      try {
+        parsedObj = JSON.parse(extracted.jsonText);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
         return {
-          decision: {
-            action: 'IGNORE',
-            confidence: 0,
-            security_flag: 'NONE',
-            target_seq: null,
-            proactive_delay_sec: 0,
-            reason: 'L1输出Schema校验失败，安全降级为IGNORE',
-            memory_payload: {
-              should_extract: false,
-              operation_hint: 'NONE',
-              type: null,
-              owner_hint: null,
-              summary: null
-            }
-          },
-          latencyMs: Date.now() - started,
+          decision: makeFallbackIgnoreDecision('L1输出非合法JSON，已安全降级为IGNORE'),
+          latencyMs: Math.max(1, Date.now() - started),
           usage,
+          cacheHitRate,
           schemaValid: false,
-          provider: 'live_llm'
+          provider: 'live_llm',
+          model: this.cfg.model,
+          hadThinkTags: extracted.hadThinkTags,
+          parseError: `JSON_PARSE_ERROR: ${msg}`,
+          rawOutput: rawContent.slice(0, 400)
+        };
+      }
+
+      const parsed = L1DecisionSchema.safeParse(parsedObj);
+      if (!parsed.success) {
+        const issueText = parsed.error.issues
+          .map((i) => `${i.path.join('.') || 'root'}: ${i.message}`)
+          .join('; ');
+        return {
+          decision: makeFallbackIgnoreDecision('L1输出Schema校验失败，已安全降级为IGNORE'),
+          latencyMs: Math.max(1, Date.now() - started),
+          usage,
+          cacheHitRate,
+          schemaValid: false,
+          provider: 'live_llm',
+          model: this.cfg.model,
+          hadThinkTags: extracted.hadThinkTags,
+          parseError: `ZOD_SCHEMA_ERROR: ${issueText}`,
+          rawOutput: rawContent.slice(0, 400)
         };
       }
 
       return {
         decision: parsed.data,
-        latencyMs: Date.now() - started,
+        latencyMs: Math.max(1, Date.now() - started),
         usage,
+        cacheHitRate,
         schemaValid: true,
-        provider: 'live_llm'
+        provider: 'live_llm',
+        model: this.cfg.model,
+        hadThinkTags: extracted.hadThinkTags
       };
     } finally {
       clearTimeout(timer);
