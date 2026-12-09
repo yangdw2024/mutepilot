@@ -29,5 +29,11 @@
     "@types/pg": "^8.23.1",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/yangdw2024/mutepilot",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yangdw2024/mutepilot.git"
   }
 }

@@ -82,7 +82,11 @@ describe('Production Dockerfile, Compose & GitHub Actions CI Integrity', () => {
     expect(ci).toContain('pnpm eval:redteam');
     expect(ci).toContain('pnpm demo:e2e');
     expect(ci).toContain('docker compose -f infra/docker-compose.yml config -q');
-    expect(ci).toContain('docker/build-push-action@v6');
+    expect(ci).toContain('actions/checkout@v7');
+    expect(ci).toContain('pnpm/action-setup@v6');
+    expect(ci).toContain('actions/setup-node@v7');
+    expect(ci).toContain('docker/setup-buildx-action@v4');
+    expect(ci).toContain('docker/build-push-action@v7');
     expect(ci).toContain('/healthz');
     expect(ci).toContain('/playground');
   });
