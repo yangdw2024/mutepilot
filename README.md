@@ -6,6 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg)](./tsconfig.base.json)
 [![Node.js](https://img.shields.io/badge/Node.js-22+-339933.svg)](./Dockerfile)
+[![Release](https://img.shields.io/github/v/release/yangdw2024/mutepilot?style=flat-square&color=2563eb&label=Release)](https://github.com/yangdw2024/mutepilot/releases) [![Website](https://img.shields.io/badge/Website-Live_Portal-2563eb?style=flat-square&logo=githubpages&logoColor=white)](https://yangdw2024.github.io/mutepilot/) [![Platform](https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-475569?style=flat-square)](https://yangdw2024.github.io/mutepilot/)
 
 English | [简体中文](./README.zh-CN.md)
 
@@ -63,3 +64,10 @@ pnpm eval:redteam -- --concurrency=3 --timeout=15000
 ## License
 
 [MIT](./LICENSE) © 2026 yangdw2024
+
+---
+
+## Governance & Resources
+
+- **Interactive Website**: [https://yangdw2024.github.io/mutepilot/](https://yangdw2024.github.io/mutepilot/)
+- **Trust & Policies**: [Security Policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
