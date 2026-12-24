@@ -1,4 +1,4 @@
-// MutePilot Douyin MV3 Popup Controller (Zero innerHTML interpolation for untrusted DOM comments)
+// MutePilot Douyin MV3 Popup Controller (Safe textContent-only rendering for untrusted DOM comments)
 const DAEMON_BASE = 'http://127.0.0.1:18766';
 
 const els = {
