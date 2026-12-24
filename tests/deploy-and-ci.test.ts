@@ -37,6 +37,7 @@ describe('Production Dockerfile, Compose & GitHub Actions CI Integrity', () => {
       'packages/adapters/wecom/package.json',
       'packages/adapters/dingtalk/package.json',
       'packages/adapters/wechat-unofficial/package.json',
+      'packages/adapter-douyin-mv3/package.json',
       'apps/gateway/package.json',
       'apps/eval-cli/package.json'
     ];

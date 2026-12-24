@@ -17,12 +17,12 @@
 
 | 模块层 | 对应包 | 核心能力 |
 |---|---|---|
-| **多 IM 统一适配** | `packages/core`、`packages/adapters/*` | `ChannelAdapter` + 动态能力矩阵，支持 **飞书**（`@larksuiteoapi/node-sdk` 长连接 + Card 2.0）、**企业微信**（`WXBizMsgCrypt` AES-256-CBC）、**钉钉**（HMAC-SHA256 + AI 卡片）与微信降级适配 |
+| **多 IM 与创作者后台适配** | `packages/core`、`packages/adapters/*`、`packages/adapter-douyin-mv3` | `ChannelAdapter` + 动态能力矩阵，支持 **飞书**（`@larksuiteoapi/node-sdk` 长连接 + Card 2.0）、**企业微信**（`WXBizMsgCrypt` AES-256-CBC）、**钉钉**（HMAC-SHA256 + AI 卡片）、微信降级适配，以及 **抖音创作者后台守评**（零 Playwright Chrome MV3 扩展 + `127.0.0.1:18766` SQLite 幂等队列守护进程 + 一次性 HMAC 回执） |
 | **动态防抖与压缩** | `packages/engine` | 单人/多人/`@Bot` 动态静默窗、撤回 `generationId` 乐观锁熔断、L1 高密度 DSL + 主 Agent 非信任 XML 隔离视图（`<image_ocr>` / `<untrusted_external_payload>`） |
 | **L0/L1 分层路由** | `packages/engine` | 0 Token 规则防循环、字节级静态前缀缓存 L1 分类器、20–45 秒延迟补位观察窗（真人先回复则秒取消）、Shadow Mode 静默灰度 |
 | **三层隔离记忆** | `packages/memory` | L1 滑窗 + 撤回 Tombstone、L2 话题摘要、L3 版本状态机（`ADD / UPDATE / SUPERSEDE / COMPLETE / REVOKED`）、PostgreSQL `UNNEST` 物理权限隔离 + `pgvector` 向量检索 |
 | **安全治理与 HITL** | `packages/governance`、`packages/tools` | T0–T3 `ToolPolicyGuard`、外部群硬沙箱、SQL 只读护栏、间接注入污点追踪提级、Output DLP 自动降级私聊、HMAC 签名 H5 审批、SHA-256 哈希链审计、Redis Lua 四态渐进预算熔断（`GREEN → YELLOW → ORANGE → RED`） |
-| **网关与红队 CI** | `apps/gateway`、`apps/eval-cli` | Hono HTTP 网关、零外部依赖 **Web 群聊交互联调台（Playground）** 与 14 条黄金红队安全门禁 |
+| **网关与红队 CI** | `apps/gateway`、`apps/eval-cli` | Hono HTTP 网关、零外部依赖 **Web 群聊交互联调台（Playground）** 与 28 条黄金红队安全门禁（14 条企业群 + 14 条抖音公域评论区防破甲门禁） |
 
 ## 快速开始
 

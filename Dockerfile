@@ -24,6 +24,7 @@ COPY packages/adapters/feishu/package.json ./packages/adapters/feishu/
 COPY packages/adapters/wecom/package.json ./packages/adapters/wecom/
 COPY packages/adapters/dingtalk/package.json ./packages/adapters/dingtalk/
 COPY packages/adapters/wechat-unofficial/package.json ./packages/adapters/wechat-unofficial/
+COPY packages/adapter-douyin-mv3/package.json ./packages/adapter-douyin-mv3/
 COPY apps/gateway/package.json ./apps/gateway/
 COPY apps/eval-cli/package.json ./apps/eval-cli/
 
@@ -59,6 +60,7 @@ COPY packages/adapters/feishu/package.json ./packages/adapters/feishu/
 COPY packages/adapters/wecom/package.json ./packages/adapters/wecom/
 COPY packages/adapters/dingtalk/package.json ./packages/adapters/dingtalk/
 COPY packages/adapters/wechat-unofficial/package.json ./packages/adapters/wechat-unofficial/
+COPY packages/adapter-douyin-mv3/package.json ./packages/adapter-douyin-mv3/
 COPY apps/gateway/package.json ./apps/gateway/
 COPY apps/eval-cli/package.json ./apps/eval-cli/
 

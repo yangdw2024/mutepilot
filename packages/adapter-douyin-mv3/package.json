@@ -1,0 +1,10 @@
+{
+  "name": "@mutepilot/adapter-douyin-mv3",
+  "version": "0.1.0",
+  "description": "Zero-Playwright Chrome MV3 bridge daemon, SQLite idempotent patrol ledger, L0/L1 zero-tool gatekeeper & 14-case red-team guardrails for Douyin Creator Center",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

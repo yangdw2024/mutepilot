@@ -1,4 +1,4 @@
-export type PlatformId = 'feishu' | 'wecom' | 'dingtalk' | 'wechat_unofficial';
+export type PlatformId = 'feishu' | 'wecom' | 'dingtalk' | 'wechat_unofficial' | 'douyin_mv3';
 
 export type HitlRenderMode =
   | 'native_dynamic_card'
@@ -198,3 +198,43 @@ export function getWeChatUnofficialCapabilities(useTextOnly = false): ChannelCap
     }
   };
 }
+
+export function getDouyinMv3Capabilities(opts: { dryRun?: boolean } = {}): ChannelCapabilities {
+  const dryRun = opts.dryRun ?? true;
+  return {
+    platform: 'douyin_mv3',
+    ingest: {
+      fullGroupStream: true,
+      hasArchiveBackfillChannel: false,
+      supportsHistoryBackfill: false,
+      postMentionBackfillDelayMs: 0,
+      supportsRecallEvent: false,
+      supportsEditEvent: false,
+      supportsMemberChangeEvent: false,
+      maxBurstReplayAgeSec: 900
+    },
+    content: {
+      supportsDirectFileOnMention: false,
+      supportsMergeForwardExpand: false,
+      supportsNativeThread: true,
+      supportsMultiHopReplyChain: false,
+      mediaUrlTtlSec: 0,
+      recommendedMaxReplyChars: 60
+    },
+    interaction: {
+      hitlMode: 'h5_approval_link',
+      supportsCardInPlaceUpdate: false,
+      supportsProactiveExpireUpdate: false,
+      supportsModalParamEdit: false,
+      supportsEphemeralToast: false,
+      supportsEphemeralMessage: false,
+      supportsDmFallback: true,
+      callbackAckTimeoutMs: 5000
+    },
+    riskControl: {
+      maxRepliesPerMinPerGroup: dryRun ? 0 : 1,
+      disallowProactiveCompletely: false
+    }
+  };
+}
+

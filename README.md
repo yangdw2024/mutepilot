@@ -18,12 +18,12 @@ Most group-chat bots interrupt active discussions, hallucinate over recalled mes
 
 | Layer | Package | Key Capabilities |
 |---|---|---|
-| **Multi-IM Adapters** | `packages/core`, `packages/adapters/*` | Unified `ChannelAdapter` & capability matrix (`ChannelCapabilities`) for **Feishu** (`@larksuiteoapi/node-sdk` WSClient + Card 2.0), **WeCom** (`WXBizMsgCrypt` AES-256-CBC), **DingTalk** (HMAC-SHA256 + AI Card), and WeChat fallback |
+| **Multi-IM & Creator Adapters** | `packages/core`, `packages/adapters/*`, `packages/adapter-douyin-mv3` | Unified `ChannelAdapter` & capability matrix (`ChannelCapabilities`) for **Feishu** (`@larksuiteoapi/node-sdk` WSClient + Card 2.0), **WeCom** (`WXBizMsgCrypt` AES-256-CBC), **DingTalk** (HMAC-SHA256 + AI Card), WeChat fallback, and **Douyin Creator Center** (zero-Playwright Chrome MV3 extension + `127.0.0.1:18766` SQLite idempotent patrol daemon + one-time HMAC dispatch receipts) |
 | **Debounce & Compression** | `packages/engine` | Adaptive idle windows, `generationId` optimistic lock on message recall, high-density L1 DSL + untrusted XML isolation (`<image_ocr>`, `<untrusted_external_payload>`) |
 | **L0/L1 Gatekeeper** | `packages/engine` | Zero-token L0 loop/cooldown filters, byte-static prompt-cached L1 classifier, 20–45s proactive observation window (auto-cancels when a human replies first), Shadow Mode |
 | **3-Tier Isolated Memory** | `packages/memory` | L1 sliding window with recall tombstones, L2 episodic summaries, L3 versioned state machine (`ADD / UPDATE / SUPERSEDE / COMPLETE / REVOKED`), SQL `UNNEST` scope isolation + `pgvector` cosine retrieval |
 | **Governance & HITL** | `packages/governance`, `packages/tools` | T0–T3 `ToolPolicyGuard`, external-group hard sandbox, SQL read-only guard, indirect-injection taint escalation, Output DLP auto-downgrade, HMAC-signed H5 approval, SHA-256 hash-chained audit logs, Redis Lua atomic budget circuit breaker (`GREEN → YELLOW → ORANGE → RED`) |
-| **Gateway & Redteam CI** | `apps/gateway`, `apps/eval-cli` | Hono HTTP gateway, zero-CDN interactive **Web Playground**, and 14-case golden redteam CI gate |
+| **Gateway & Redteam CI** | `apps/gateway`, `apps/eval-cli` | Hono HTTP gateway, zero-CDN interactive **Web Playground**, and 28-case golden redteam CI gate (14 enterprise group cases + 14 Douyin public comment-section cases) |
 
 ## Quick Start
 

@@ -33,6 +33,9 @@
       ],
       "@mutepilot/adapter-wechat": [
         "packages/adapters/wechat-unofficial/src/index.ts"
+      ],
+      "@mutepilot/adapter-douyin-mv3": [
+        "packages/adapter-douyin-mv3/src/index.ts"
       ]
     }
   },

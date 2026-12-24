@@ -47,6 +47,8 @@ importers:
 
   apps/gateway: {}
 
+  packages/adapter-douyin-mv3: {}
+
   packages/adapters/dingtalk: {}
 
   packages/adapters/feishu:

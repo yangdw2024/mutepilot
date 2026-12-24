@@ -5,6 +5,7 @@ import { buildFeishuCard20Json, FeishuAdapter } from '@mutepilot/adapter-feishu'
 import { WeComAdapter } from '@mutepilot/adapter-wecom';
 import { DingTalkAdapter } from '@mutepilot/adapter-dingtalk';
 import { formatWeChatHitlFallbackText, WeChatUnofficialAdapter } from '@mutepilot/adapter-wechat';
+import { DouyinMv3Adapter } from '@mutepilot/adapter-douyin-mv3';
 
 function runAdapterContractSuite(name: string, factory: () => ChannelAdapter) {
   describe(`ChannelAdapter Contract Suite: ${name}`, () => {
@@ -32,6 +33,7 @@ runAdapterContractSuite('FeishuAdapter', () => new FeishuAdapter({ tenantId: 't1
 runAdapterContractSuite('WeComAdapter', () => new WeComAdapter({ hasArchiveChannel: true }));
 runAdapterContractSuite('DingTalkAdapter', () => new DingTalkAdapter());
 runAdapterContractSuite('WeChatUnofficialAdapter', () => new WeChatUnofficialAdapter());
+runAdapterContractSuite('DouyinMv3Adapter', () => new DouyinMv3Adapter());
 
 describe('Platform-Specific Capabilities & Edge Cases', () => {
   it('FeishuAdapter expands merge_forward up to maxDepth=2 and folds deeper nesting', async () => {

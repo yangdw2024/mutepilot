@@ -10,10 +10,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "eval:redteam": "tsx apps/eval-cli/src/run-eval.ts",
+    "eval:redteam:douyin": "tsx apps/eval-cli/src/run-eval.ts --suite=douyin",
     "dev:gateway": "tsx apps/gateway/src/index.ts",
     "demo:e2e": "tsx apps/gateway/src/demo-scenario.ts",
     "dev:playground": "tsx apps/gateway/src/playground/standalone.ts",
-    "start:gateway": "tsx apps/gateway/src/index.ts"
+    "start:gateway": "tsx apps/gateway/src/index.ts",
+    "start:douyin-daemon": "tsx packages/adapter-douyin-mv3/src/daemon-cli.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.7",

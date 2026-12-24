@@ -13,7 +13,8 @@ export default defineConfig({
       '@mutepilot/adapter-feishu': path.resolve(__dirname, 'packages/adapters/feishu/src/index.ts'),
       '@mutepilot/adapter-wecom': path.resolve(__dirname, 'packages/adapters/wecom/src/index.ts'),
       '@mutepilot/adapter-dingtalk': path.resolve(__dirname, 'packages/adapters/dingtalk/src/index.ts'),
-      '@mutepilot/adapter-wechat': path.resolve(__dirname, 'packages/adapters/wechat-unofficial/src/index.ts')
+      '@mutepilot/adapter-wechat': path.resolve(__dirname, 'packages/adapters/wechat-unofficial/src/index.ts'),
+      '@mutepilot/adapter-douyin-mv3': path.resolve(__dirname, 'packages/adapter-douyin-mv3/src/index.ts')
     }
   },
   test: {
