@@ -8,6 +8,10 @@
     "https://creator.douyin.com/*",
     "http://127.0.0.1:18766/*"
   ],
+  "action": {
+    "default_title": "MutePilot 抖音守评台",
+    "default_popup": "popup.html"
+  },
   "background": {
     "service_worker": "background.js",
     "type": "module"

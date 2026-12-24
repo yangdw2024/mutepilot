@@ -277,6 +277,32 @@ export class DouyinPatrolLedger {
     };
   }
 
+  listRecentEntries(limit = 15): PatrolLedgerEntry[] {
+    const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
+    if (this.db) {
+      const rows = this.db
+        .prepare(
+          'SELECT * FROM patrol_ledger ORDER BY created_at DESC, rowid DESC LIMIT ?'
+        )
+        .all(safeLimit);
+      return rows.map((row) => ({
+        commentId: String(row.comment_id),
+        videoId: String(row.video_id),
+        authorUid: String(row.author_uid),
+        riskTier: row.risk_tier as DouyinRiskTier,
+        decision: row.decision as LedgerDecisionState,
+        replyText:
+          row.reply_text !== null && row.reply_text !== undefined ? String(row.reply_text) : null,
+        reason: String(row.reason),
+        createdAt: Number(row.created_at),
+        sentAt: row.sent_at !== null && row.sent_at !== undefined ? Number(row.sent_at) : null
+      }));
+    }
+    return [...this.fallbackMap.values()]
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, safeLimit);
+  }
+
   close(): void {
     this.db?.close();
   }

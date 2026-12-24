@@ -126,7 +126,7 @@ describe('FlowBridge MV3 × MutePilot Douyin Comment Guard Architecture', () => 
       });
       expect(evilOriginRes.status).toBe(403);
 
-      // Pair via 6-digit short code (server-side generated, approved locally)
+      // Pair via 6-digit short code (direct 6-digit code claim without requiring requestId, matching Popup 1-click flow)
       const internalPair = daemon.createPairingRequest();
       expect(daemon.approvePairingCode(internalPair.requestId, internalPair.code)).toBe(true);
 
@@ -136,7 +136,7 @@ describe('FlowBridge MV3 × MutePilot Douyin Comment Guard Architecture', () => 
           'Content-Type': 'application/json',
           Origin: 'chrome-extension://abcdefghijklmnopabcdef'
         },
-        body: JSON.stringify({ requestId: internalPair.requestId, code: internalPair.code })
+        body: JSON.stringify({ code: internalPair.code })
       });
       expect(claimRes.status).toBe(200);
       const { extensionToken } = (await claimRes.json()) as { extensionToken: string };
@@ -247,21 +247,47 @@ describe('FlowBridge MV3 × MutePilot Douyin Comment Guard Architecture', () => 
       });
       const hbJson = (await hbRes.json()) as { circuit: { state: string } };
       expect(hbJson.circuit.state).toBe('PAUSED_CAPTCHA');
+
+      // Popup recent shadow-log endpoint returns ordered ledger entries
+      const recentRes = await fetch(`${base}/api/patrol/recent?limit=10`, {
+        headers: authHeaders
+      });
+      expect(recentRes.status).toBe(200);
+      const recentJson = (await recentRes.json()) as {
+        ok: boolean;
+        entries: Array<{ commentId: string; decision: string }>;
+      };
+      expect(recentJson.ok).toBe(true);
+      expect(recentJson.entries.map((e) => e.commentId)).toEqual(
+        expect.arrayContaining(['c_fan_1', 'c_biz_1', 'c_fan_2'])
+      );
     } finally {
       await daemon.stop();
       daemon.ledger.close();
     }
   });
 
-  it('ships valid zero-Playwright MV3 extension assets and zero-hardcoded-path domestic bypass launcher', () => {
+  it('ships valid zero-Playwright MV3 extension assets, CSP-safe popup UI, and zero-hardcoded-path domestic bypass launcher', () => {
     const extDir = path.join(ROOT, 'packages/adapter-douyin-mv3/extension');
     const manifest = JSON.parse(fs.readFileSync(path.join(extDir, 'manifest.json'), 'utf8')) as {
       manifest_version: number;
       host_permissions: string[];
+      action?: { default_popup?: string };
     };
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.host_permissions).toContain('https://creator.douyin.com/*');
     expect(manifest.host_permissions).toContain('http://127.0.0.1:18766/*');
+    expect(manifest.action?.default_popup).toBe('popup.html');
+
+    const popupHtml = fs.readFileSync(path.join(extDir, 'popup.html'), 'utf8');
+    const popupCss = fs.readFileSync(path.join(extDir, 'popup.css'), 'utf8');
+    const popupJs = fs.readFileSync(path.join(extDir, 'popup.js'), 'utf8');
+    expect(popupHtml).toContain('src="popup.js"');
+    expect(popupHtml).not.toMatch(/\son[a-z]+\s*=/i);
+    expect(popupCss.length).toBeGreaterThan(200);
+    expect(popupJs).not.toContain('innerHTML');
+    expect(popupJs).toContain('/api/patrol/recent');
+    expect(popupJs).toContain('MP_DOUYIN_TRIGGER_PATROL_NOW');
 
     const ps1 = fs.readFileSync(
       path.join(ROOT, 'packages/adapter-douyin-mv3/scripts/launch-douyin-chrome.ps1'),

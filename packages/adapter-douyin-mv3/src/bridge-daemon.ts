@@ -140,11 +140,27 @@ export class DouyinMv3BridgeDaemon {
     return true;
   }
 
-  /** Step 3: MV3 extension claims bearer token once */
+  /** Step 3: MV3 extension claims bearer token once (supports requestId+code or direct 6-digit code for approved bootstrap sessions) */
   claimPairingToken(requestId: string, code: string, now = Date.now()): string | null {
-    const rec = this.pendingPairings.get(requestId);
+    const cleanCode = code.trim();
+    if (!/^\d{6}$/.test(cleanCode)) return null;
+
+    let rec = requestId.trim() ? this.pendingPairings.get(requestId.trim()) : undefined;
+    if (!rec && !requestId.trim()) {
+      for (const candidate of this.pendingPairings.values()) {
+        if (
+          candidate.approved &&
+          !candidate.claimed &&
+          now <= candidate.expiresAt &&
+          candidate.code === cleanCode
+        ) {
+          rec = candidate;
+          break;
+        }
+      }
+    }
     if (!rec || !rec.approved || rec.claimed || now > rec.expiresAt) return null;
-    if (rec.code !== code.trim()) return null;
+    if (rec.code !== cleanCode) return null;
     rec.claimed = true;
     const token = `dyext_${crypto.randomBytes(24).toString('base64url')}`;
     this.activeExtensionTokens.add(token);
@@ -435,6 +451,23 @@ export class DouyinMv3BridgeDaemon {
                 queuedJobs: this.dispatchQueue.length,
                 hitlTickets: this.hitlTickets.length,
                 stats: this.ledger.getStats()
+              },
+              corsHeaders
+            );
+            return;
+          }
+
+          if (req.method === 'GET' && pathname === '/api/patrol/recent') {
+            const limitParam = Number(urlObj.searchParams.get('limit') ?? '15');
+            const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 15;
+            this.sendJson(
+              res,
+              200,
+              {
+                ok: true,
+                dryRun: this.dryRun,
+                stats: this.ledger.getStats(),
+                entries: this.ledger.listRecentEntries(limit)
               },
               corsHeaders
             );

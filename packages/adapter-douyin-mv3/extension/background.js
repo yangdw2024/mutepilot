@@ -72,3 +72,14 @@ async function runPatrolCycle() {
     if (!execRes || !execRes.ok) break;
   }
 }
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === 'MP_DOUYIN_TRIGGER_PATROL_NOW') {
+    runPatrolCycle()
+      .then(() => sendResponse({ ok: true }))
+      .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
+    return true;
+  }
+  return false;
+});
+
